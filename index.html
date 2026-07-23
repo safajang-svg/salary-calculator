@@ -72,7 +72,7 @@ footer{text-align:center;font-size:11px;color:var(--color-text-secondary);margin
   <div class="card wage-card">
     <div class="section-title"><span>당월 통상임금 <span class="fixed-badge">매월 수정 가능</span></span></div>
     <div class="row">
-      <div><label>당월 통상임금 (시간단가, 원/시간)</label><input type="number" id="monthly_wage" value="14627"></div>
+      <div><label>당월 통상임금 (시간단가, 원/시간)</label><input type="number" id="monthly_wage" value="14913"></div>
       <div></div>
     </div>
     <p class="hint">시간외수당·휴일수당·야간수당·휴일시간외수당은 모두 이 값을 기준으로 계산됩니다.</p>
@@ -83,13 +83,13 @@ footer{text-align:center;font-size:11px;color:var(--color-text-secondary);margin
       <span>고정 항목 <span class="fixed-badge">호봉표 기준</span></span>
       <button class="edit-toggle-btn" id="edit-toggle-btn" onclick="toggleEditFixed()">호봉 변경</button>
     </div>
-    <div class="info-box" id="fixed-hint">호봉을 선택하면 본봉이 호봉표(1~34호봉) 기준으로 자동 적용됩니다. 호봉이 바뀔 때만 "호봉 변경"을 눌러 수정하세요.</div>
+    <div class="info-box" id="fixed-hint">✓ 저장되었습니다. 현재 4호봉 기준(본봉 2,646,580원)이 적용됩니다.</div>
     <div class="row">
       <div><label>호봉 선택</label><select id="grade" disabled onchange="applyGrade()"></select></div>
       <div></div>
     </div>
     <div class="row">
-      <div><label>본봉 (월정액) <span class="grade-badge" id="grade-badge"></span></label><input type="number" id="base_salary" value="2593280" disabled></div>
+      <div><label>본봉 (월정액) <span class="grade-badge" id="grade-badge"></span></label><input type="number" id="base_salary" value="2646580" disabled></div>
       <div><label>가족수당</label><input type="number" id="family_allowance" value="40000" disabled></div>
     </div>
     <div class="row">
@@ -285,7 +285,7 @@ function applyGrade(){
 }
 
 const FIXED_KEYS=['base_salary','family_allowance','meal_allowance','mutual_fee','union_fee','dependents'];
-let fixedValues={grade:3,base_salary:2593280,family_allowance:40000,meal_allowance:160000,mutual_fee:10000,union_fee:26000,dependents:1};
+let fixedValues={grade:4,base_salary:2646580,family_allowance:40000,meal_allowance:160000,mutual_fee:10000,union_fee:26000,dependents:1};
 let isEditingFixed=false;
 
 populateGradeSelect(fixedValues.grade);
