@@ -56,6 +56,37 @@ input:disabled,select:disabled{background:var(--color-background-secondary);colo
 .pdf-status{font-size:11px;text-align:center;margin-top:6px;color:var(--color-text-secondary)}
 .pdf-status.ok{color:#3B6D11}
 .pdf-status.fail{color:#993C1D}
+
+.palette{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pal-btn{padding:8px 10px;font-size:13px;border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:#fff;cursor:pointer;color:var(--color-text-primary)}
+.pal-btn.on{background:var(--color-text-primary);color:#fff;border-color:var(--color-text-primary)}
+.pal-btn.hol{border-style:dashed}
+.sheet-wrap{overflow-x:auto}
+table.sheet{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0 12px}
+table.sheet th,table.sheet td{border:1px solid var(--color-border-secondary);text-align:center;padding:0}
+table.sheet th{background:var(--color-background-secondary);font-size:13px;padding:6px 0}
+table.sheet th.sat{color:#185fa5}table.sheet th.sun{color:#c0392b}
+table.sheet td.day{height:62px;cursor:pointer;vertical-align:top;user-select:none;-webkit-tap-highlight-color:transparent}
+table.sheet td.day:active{background:var(--color-background-info)}
+table.sheet td.empty{background:var(--color-background-secondary)}
+.dn{font-size:13px;padding:3px 0 2px}
+.dn.red{color:#c0392b;font-weight:600}
+.hmark{font-size:9px;color:#c0392b;display:block;line-height:1}
+.bd{display:block;width:fit-content;min-width:30px;margin:3px auto 0;font-size:12px;font-weight:600;border-radius:4px;padding:2px 4px}
+.sw{display:block;font-size:9px;line-height:1.25;color:var(--color-text-secondary);margin-top:2px;word-break:keep-all}
+.bd.swp{outline:1px dashed currentColor;outline-offset:1px}
+.off{display:block;margin-top:6px;font-size:11px;color:#a8a7a1}
+.bds{display:flex;flex-wrap:wrap}
+.sp{flex:1 1 0;min-width:0;padding:0 1px}
+.sp+.sp{border-left:1px solid var(--color-border-secondary)}
+.bds .bd{min-width:0;font-size:11px;padding:2px 3px}
+.bd.D{background:#fff3cd;color:#7a5a00}.bd.N{background:#dde3f5;color:#1f2f6b}
+.bd.LV{background:#fde4e1;color:#c0392b}.bd.SD,.bd.SN{background:#f6dcec;color:#7a1f55}
+.bd.SK{background:#eee;color:#555}
+table.sum{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px}
+table.sum th,table.sum td{border:1px solid var(--color-border-secondary);padding:9px 6px;text-align:center}
+table.sum th{background:var(--color-background-secondary);font-weight:600}
+table.sum td small{display:block;font-size:11px;color:var(--color-text-secondary)}
 footer{text-align:center;font-size:11px;color:var(--color-text-secondary);margin-top:2rem;padding-bottom:1rem}
 </style>
 </head>
@@ -109,44 +140,48 @@ footer{text-align:center;font-size:11px;color:var(--color-text-secondary);margin
   </div>
 
   <div class="card">
-    <div class="section-title"><span>기본 정보</span></div>
+    <div class="section-title"><span>일일근무상황부</span></div>
     <div class="row">
-      <div><label>연도</label><input type="number" id="year" value="2026" min="2020" max="2030"></div>
-      <div><label>월</label><select id="month">
+      <div><label>연도</label><input type="number" id="year" value="2026" min="2020" max="2035" onchange="changePeriod()"></div>
+      <div><label>월</label><select id="month" onchange="changePeriod()">
         <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
-        <option value="4">4월</option><option value="5" selected>5월</option><option value="6">6월</option>
+        <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
         <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
-        <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+        <option value="10">10월</option><option value="11">11월</option><option value="12" selected>12월</option>
       </select></div>
     </div>
     <div class="row">
-      <div><label>야간근무 총일수 (휴일야간근무, 대직 야간근무 제외한 야간근무)</label><input type="number" id="night_days" value="10" min="0" max="16"></div>
+      <div><label>내 조</label><select id="my_team" onchange="setMyTeam()"><option value="1">1조</option><option value="2">2조</option><option value="3">3조</option></select></div>
+      <div><label>내 이름</label><select id="my_name" onchange="setMyName()"></select></div>
+    </div>
+    <div class="info-box">아래에서 근무 종류를 먼저 고른 뒤, 달력에서 해당 날짜를 누르면 입력됩니다. 같은 날 주간과 야간(또는 대직)을 함께 입력할 수 있고, 같은 종류를 한 번 더 누르면 해제됩니다. 공휴일의 주간근무는 휴주, 야간근무는 휴야로 자동 집계됩니다.</div>
+    <div class="palette" id="palette"></div>
+    <div id="swap-picker"></div>
+    <div class="sheet-wrap"><table class="sheet" id="sheet"></table></div>
+    <div class="section-title" style="margin-top:8px"><span>공무직(경비-교대) 근무 내역</span></div>
+    <table class="sum" id="sum-table"></table>
+    <div class="info-box" id="auto-basis" style="display:none"></div>
+  </div>
+
+  <div class="card" style="display:none">
+    <div class="section-title"><span>대직 환산시간</span></div>
+    <div class="info-box">대직근무는 1일당 당월 통상임금 × 150% × 8시간으로 계산해 휴일수당에 가산합니다. (야간대직·주간대직 모두 8시간) 야간대직은 여기에 야간수당(6.25시간 × 50%)과 휴일시간외수당(4시간 × 200%)이 추가로 가산됩니다.</div>
+    <div class="row">
+      <div><label>야간대직 1일 환산시간</label><input type="number" id="sub_night_hours" value="8" min="0" step="0.5" onchange="renderSheet()"></div>
+      <div><label>주간대직 1일 환산시간</label><input type="number" id="sub_day_hours" value="8" min="0" step="0.5" onchange="renderSheet()"></div>
+    </div>
+  </div>
+
+  <div class="card" style="display:none">
+    <div class="section-title"><span>병가 감액</span></div>
+    <div class="info-box">병가 일수만큼 당월 통상임금 × 8시간 × 감액률을 차감하며, 급여명세서에는 "병가 (감액30%)(조정)" 항목으로 (-) 금액이 표시됩니다.</div>
+    <div class="row">
+      <div><label>감액률 (%)</label><input type="number" id="sick_rate" value="30" min="0" max="100" step="1"></div>
       <div></div>
     </div>
   </div>
 
-  <div class="card">
-    <div class="section-title"><span>휴일 근무</span></div>
-    <div class="info-box">휴일에 발생한 근무를 주간/야간으로 구분하여 입력합니다. 휴일 야간근무 일수는 야간수당 계산에도 합산됩니다.</div>
-    <div class="row">
-      <div><label>휴일 주간 근무일수</label><input type="number" id="holiday_day_shift_days" value="0" min="0" max="16"></div>
-      <div><label>휴일 야간 근무일수</label><input type="number" id="holiday_night_shift_days" value="0" min="0" max="16"></div>
-    </div>
-    <p class="hint">* 휴일시간외수당 = 휴일 야간근무일수 × 4시간 × 당월 통상임금 × 200%</p>
-  </div>
-
-  <div class="card">
-    <div class="section-title"><span>휴일수당</span></div>
-    <div class="info-box">
-      <strong style="color:var(--color-text-primary)">특별휴일</strong>(설연휴·추석연휴·5월1일·노조창립기념일[10월 4번째 금요일], 야간 대직근무) 근무는 <strong style="color:var(--color-text-primary)">1일 8시간</strong>, <strong style="color:var(--color-text-primary)">일반휴일</strong>(그 외 공휴일) 근무는 <strong style="color:var(--color-text-primary)">1일 2.6666666667시간</strong>으로 환산합니다.<br>
-      휴일수당 = 당월 통상임금 × 150% × (특별휴일근무일수×8시간 + 일반휴일근무일수×2.6666666667시간)
-    </div>
-    <div class="row">
-      <div><label>특별휴일 근무일수</label><input type="number" id="special_holiday_days" value="0" min="0" step="1"></div>
-      <div><label>일반휴일 근무일수</label><input type="number" id="normal_holiday_days" value="0" min="0" step="1"></div>
-    </div>
-  </div>
-
+  <button class="pdf-btn" id="sheet-pdf-btn" style="margin:0 0 8px;background:#fff" onclick="generateSheetPDF()">🖨️ 일일근무상황부 출력 (PDF)</button>
   <button class="calc-btn" onclick="calculate()">급여 계산하기</button>
 </div>
 
@@ -186,7 +221,25 @@ footer{text-align:center;font-size:11px;color:var(--color-text-secondary);margin
 
 <div id="tab-usage" class="section">
   <div class="card">
-    <img src="usage_guide.png" alt="3조 2교대 휴일·야간수당 계산기 사용설명서" style="width:100%;border-radius:var(--border-radius-md);display:block">
+    <div class="section-title"><span>사용방법</span></div>
+    <div class="info-box" style="line-height:1.9">
+      1. [급여 입력] 탭에서 당월 통상임금과 호봉 등 고정 항목을 확인합니다.<br>
+      2. 일일근무상황부에서 연·월과 내 조·이름을 고릅니다. 내 조를 고르면 조별 순환(2026-12-01 기준 1조: 야간→비번→주간, 2조: 비번→주간→야간, 3조: 주간→야간→비번)에 따라 주간·야간이 자동으로 입력되고, 다른 달을 처음 열 때도 자동 입력됩니다. 달력에서 직접 고친 날짜는 조를 바꿔도 유지됩니다.<br>
+      3. 근무 종류(주간 / 야간 / 휴가 / 주간교체 / 야간교체 / 주간대직 / 야간대직)를 누른 뒤, 달력에서 해당 날짜를 눌러 입력합니다. 같은 날 주간과 야간을 함께 입력할 수 있습니다.<br>
+      4. 휴가는 휴가 버튼을 누르고 날짜를 선택한 뒤 종류(특별휴가[보상휴가·포상휴가], 하기휴가, 연차휴가, 공가, 병가)를 고릅니다. 보상휴가는 보상받는 공휴일 날짜를 지정합니다. 공휴일은 2026~2028년 일반 공휴일(대체공휴일 포함)이 미리 표시되어 있으며, 특별휴일(설연휴·추석연휴·5.1 노동절·노조창립기념일)은 특별휴일 버튼으로 지정·해제할 수 있습니다.<br>
+      4-1. 다른 근무자와 교체하거나 대직한 날은 주간교체/야간교체/주간대직/야간대직을 누르고 날짜를 선택한 뒤 원 근무자를 고르면 달력에 "원근무자→내이름"으로 표시됩니다. 같은 조끼리는 교체할 수 없고, 주간대직과 야간교체(또는 야간대직과 주간교체)는 같은 날 함께 입력할 수 있습니다(같은 시간대의 주간↔주간대직, 야간↔야간대직은 동시에 입력되지 않음).  교체근무는 일반 주간·야간근무와 동일하게 계산됩니다.<br>
+      5. 입력과 동시에 아래 근무 내역이 채워집니다. 휴주는 공휴일 주간근무, 휴야는 공휴일 야간근무입니다.<br>
+      6. [일일근무상황부 출력 (PDF)] 버튼을 누르면 입력한 근무가 공무직 일일근무상황부 양식(근무자 칸, 근무 내역)으로 PDF 출력됩니다.<br>
+      7. [급여 계산하기]를 누르면 야간·휴일·대직 근무가 자동 반영된 급여명세서가 만들어집니다.<br><br>
+      <strong style="color:var(--color-text-primary)">자동 분류 기준</strong><br>
+      • 시간외수당: 휴일이 아닌 날의 야간근무 일수 기준 / 야간수당: 야간근무(휴일 야간·야간대직 포함) 일수 기준<br>
+      • 휴일 야간근무·야간대직: 야간수당과 휴일시간외수당(4시간 × 200%)에 반영<br>
+      • 휴일에 한 주간·야간근무: 특별휴일은 8시간, 일반휴일은 2.67시간으로 휴일수당 계산<br>
+      • 대직근무: 설정한 환산시간으로 휴일수당 계산<br>
+      • 휴가(연차휴가·하기휴가·공가·특별휴가)는 빨간색으로 표시만 하며 급여 계산에는 관여하지 않음<br>
+      • 병가: 병가 일수 × 통상임금 × 8시간 × 30%를 "병가 (감액30%)(조정)" 항목으로 차감(명세서에 (-) 금액으로 표시)<br>
+      • 공휴일이 아닌 토·일요일은 휴일이 아닌 일반 근무일로 계산
+    </div>
   </div>
 </div>
 
@@ -378,13 +431,15 @@ function calculate(){
   const mutual=fixedValues.mutual_fee;
   const union=fixedValues.union_fee;
   const dependents=fixedValues.dependents||1;
-  const nightDays=parseFloat(document.getElementById('night_days').value)||0;
-  const holDayShiftDays=parseFloat(document.getElementById('holiday_day_shift_days').value)||0;
-  const holNightShiftDays=parseFloat(document.getElementById('holiday_night_shift_days').value)||0;
-  const specialHolDays=parseFloat(document.getElementById('special_holiday_days').value)||0;
-  const normalHolDays=parseFloat(document.getElementById('normal_holiday_days').value)||0;
+  const T=tally();
+  const nightDays=T.nightDays;
+  const holDayShiftDays=T.holDay;
+  const holNightShiftDays=T.holNight;
+  const specialHolDays=T.spec;
+  const normalHolDays=T.norm;
 
-  const totalNightDaysForPay=nightDays+holNightShiftDays;
+  const subNightDays=T.c.SN;
+  const totalNightDaysForPay=nightDays+subNightDays+holNightShiftDays;
   const nightHours=totalNightDaysForPay*6.25;
   const nightHoursHM=hoursToHM(nightHours);
   const nightPay=Math.floor(hourly*0.5*nightHours/10)*10;
@@ -392,13 +447,16 @@ function calculate(){
   const otHours=nightDays*4;
   const otPay=Math.floor(otHours*hourly*1.5/10)*10;
 
-  const holOTHours=holNightShiftDays*4;
+  const holOTHours=(holNightShiftDays+subNightDays)*4;
   const holOTPay=Math.floor(holOTHours*hourly*2.0/10)*10;
 
   const days=new Date(y,m,0).getDate();
+  const sv=parseFloat(document.getElementById('sick_rate').value);
+  const sickRate=isNaN(sv)?30:sv;
+  const sickDeduct=Math.floor(hourly*8*(sickRate/100)*T.c.SK/10)*10;
   const actualBase=base;
 
-  const holidayHours=specialHolDays*8+normalHolDays*2.6666666667;
+  const holidayHours=T.holidayHours;
   const holPay=Math.floor(holidayHours*hourly*1.5/10)*10;
 
   const pays=[
@@ -410,6 +468,7 @@ function calculate(){
     {key:'휴일시간외수당',name:'휴일시간외수당',amt:holOTPay,basis:`당월기준통상임금 적용금액(${hourly.toLocaleString()}) × 200% × 시간 (${hoursToHMText(holOTHours)})`},
     {key:'정액급식비',name:'정액급식비',amt:meal,basis:`호봉표 금액 반영(월정액:${meal.toLocaleString()})`},
   ];
+  if(sickDeduct>0)pays.push({key:'병가',name:`병가 (감액${sickRate}%)(조정)`,pdfName:`병가감액(${sickRate}%)`,amt:-sickDeduct,basis:`당월기준통상임금 적용금액(${hourly.toLocaleString()}) × 8시간 × 비율(${sickRate}%) × 병가 ${T.c.SK}일`});
   const totalPay=pays.reduce((s,p)=>s+p.amt,0);
   const taxableBase=totalPay-meal;
   const pensionBase=Math.floor(taxableBase/1000)*1000;
@@ -445,7 +504,8 @@ function calculate(){
     `\n• 국민연금: 과세대상금액 기준(천원 절사, ${fmt(Math.floor(taxableBase/1000)*1000)}) × 4.5%`+
     `\n• 고용보험: 지급액계(${fmt(totalPay)}) × 0.9%`+
     `\n• 소득세: 간이세액표(부양가족 ${dependents}인) 적용, 과세금액 ${fmt(taxableBase)} 기준 = ${fmt(incomeTax)}`+
-    `\n• 지방소득세: 소득세(${fmt(incomeTax)}) ÷ 10 (원단위 절사) = ${fmt(localTax)}`;
+    `\n• 지방소득세: 소득세(${fmt(incomeTax)}) ÷ 10 (원단위 절사) = ${fmt(localTax)}`+
+    `\n• 근무내역(${y}년 ${m}월): 주간 ${T.c.D}일, 야간 ${T.c.N}일, 휴주 ${T.c.VD}일, 휴야 ${T.c.VN}일, 주간대직 ${T.c.SD}일, 야간대직 ${T.c.SN}일, 병가 ${T.c.SK}일`;
   document.getElementById('calc-basis').innerHTML=basis.replace(/\n/g,'<br>');
   document.getElementById('result-card').style.display='block';
   document.getElementById('result-empty').style.display='none';
@@ -527,6 +587,8 @@ function buildPdfDoc(r){
     ['휴일시간외수당',r.pays.find(p=>p.key==='휴일시간외수당').amt],
     ['정액급식비',r.pays.find(p=>p.key==='정액급식비').amt],
   ];
+  const sickItem=r.pays.find(p=>p.key==='병가');
+  if(sickItem)payItems.push([sickItem.pdfName||sickItem.name,sickItem.amt]);
   const deductItems=[
     ['소득세',r.incomeTax],['지방소득세',r.localTax],['건강보험',r.health],
     ['노인장기요양보험',r.care],['국민연금',r.pension],['고용보험',r.employ],
@@ -618,7 +680,7 @@ function buildPdfDoc(r){
     doc.setDrawColor(200,200,200);
     doc.rect(lm,y,bCol1,rowH3);doc.rect(lm+bCol1,y,bCol2,rowH3);doc.rect(lm+bCol1+bCol2,y,bCol3,rowH3);
     doc.setFontSize(8);
-    doc.text(p.name,lm+2,y+4.2);
+    doc.text(p.pdfName||p.name,lm+2,y+4.2);
     doc.text(p.amt.toLocaleString(),lm+bCol1+bCol2+bCol3-2,y+4.2,{align:'right'});
     doc.setFontSize(fitSize);
     let ly=y+4.2;
@@ -661,6 +723,523 @@ function generatePDF(){
     alert('PDF 생성 중 오류가 발생했습니다: '+err.message);
   }
 }
+
+/* ===== 일일근무상황부 ===== */
+const LEAVE_TYPES={YG:'연차휴가',HG:'하기휴가',GG:'공가',SK:'병가',CP:'보상휴가',PS:'포상휴가'};
+const LEAVE_SHORT={YG:'연차',HG:'하기',GG:'공가',SK:'병가',CP:'특별',PS:'특별'};
+const CODE_LABEL=Object.assign({D:'주간',N:'야간',SD:'주대',SN:'야대'},LEAVE_SHORT);
+const CODE_ORDER=['D','SD','N','SN','YG','HG','GG','SK','CP','PS'];
+function codesOf(e){
+  if(!e||e.s===undefined)return [];
+  const a=Array.isArray(e.s)?e.s:[e.s];
+  return CODE_ORDER.filter(c=>a.includes(c));
+}
+const TOOLS=[
+  {id:'D',label:'주간'},{id:'N',label:'야간'},{id:'LV',label:'휴가'},
+  {id:'WD',label:'주간교체'},{id:'WN',label:'야간교체'},
+  {id:'SD',label:'주간대직'},{id:'SN',label:'야간대직'},
+  {id:'H2',label:'특별휴일',hol:1},{id:'X',label:'지우기',hol:1},{id:'ALL',label:'모두 지우기',hol:1,action:1}
+];
+const SPECIAL_HOLIDAYS=[{v:'설연휴',l:'설연휴'},{v:'추석연휴',l:'추석연휴'},{v:'노동절',l:'5.1 노동절'},{v:'노조창립기념일',l:'노조창립기념일'}];
+let tool='D';
+let schedCache={};
+
+function monthKey(){return 'ydsheet-'+document.getElementById('year').value+'-'+document.getElementById('month').value;}
+function sched(){
+  const k=monthKey();
+  if(!schedCache[k]){
+    let v={};
+    try{const raw=localStorage.getItem(k);if(raw)v=JSON.parse(raw)||{};}catch(e){}
+    schedCache[k]=v;
+  }
+  return schedCache[k];
+}
+function saveSched(){try{localStorage.setItem(monthKey(),JSON.stringify(sched()));}catch(e){}}
+
+/* 기본 공휴일 (2026~2028년, 대체공휴일 포함): [1=일반휴일 / 2=특별휴일, 특별휴일 명칭]
+   특별휴일 = 설연휴·추석연휴·5.1 노동절(대체공휴일 포함)·노조창립기념일(10월 4번째 금요일, 자동 계산) */
+const HOLIDAYS={
+  /* 2026 */
+  '2026-01-01':[1],'2026-02-16':[2,'설연휴'],'2026-02-17':[2,'설연휴'],'2026-02-18':[2,'설연휴'],
+  '2026-03-01':[1],'2026-03-02':[1],'2026-05-01':[2,'노동절'],'2026-05-05':[1],'2026-05-24':[1],'2026-05-25':[1],
+  '2026-06-03':[1],'2026-06-06':[1],'2026-07-17':[1],'2026-08-15':[1],'2026-08-17':[1],
+  '2026-09-24':[2,'추석연휴'],'2026-09-25':[2,'추석연휴'],'2026-09-26':[2,'추석연휴'],
+  '2026-10-03':[1],'2026-10-05':[1],'2026-10-09':[1],'2026-12-25':[1],
+  /* 2027 */
+  '2027-01-01':[1],'2027-02-06':[2,'설연휴'],'2027-02-07':[2,'설연휴'],'2027-02-08':[2,'설연휴'],'2027-02-09':[2,'설연휴'],
+  '2027-03-01':[1],'2027-05-01':[2,'노동절'],'2027-05-03':[2,'노동절'],'2027-05-05':[1],'2027-05-13':[1],
+  '2027-06-06':[1],'2027-07-17':[1],'2027-07-19':[1],'2027-08-15':[1],'2027-08-16':[1],
+  '2027-09-14':[2,'추석연휴'],'2027-09-15':[2,'추석연휴'],'2027-09-16':[2,'추석연휴'],
+  '2027-10-03':[1],'2027-10-04':[1],'2027-10-09':[1],'2027-10-11':[1],'2027-12-25':[1],'2027-12-27':[1],
+  /* 2028 */
+  '2028-01-01':[1],'2028-01-26':[2,'설연휴'],'2028-01-27':[2,'설연휴'],'2028-01-28':[2,'설연휴'],
+  '2028-03-01':[1],'2028-04-12':[1],'2028-05-01':[2,'노동절'],'2028-05-02':[1],'2028-05-05':[1],
+  '2028-06-06':[1],'2028-07-17':[1],'2028-08-15':[1],
+  '2028-10-02':[2,'추석연휴'],'2028-10-03':[2,'추석연휴'],'2028-10-04':[2,'추석연휴'],'2028-10-05':[1],
+  '2028-10-09':[1],'2028-12-25':[1]
+};
+function defaultHolInfo(y,m,d){
+  const pad=n=>String(n).padStart(2,'0');
+  const full=y+'-'+pad(m)+'-'+pad(d);
+  let r=HOLIDAYS[full];
+  if(!r&&m===10){
+    let fridays=0,last=0;
+    for(let i=1;i<=31;i++){const dt=new Date(y,9,i);if(dt.getMonth()!==9)break;if(dt.getDay()===5){fridays++;if(fridays===4){last=i;break;}}}
+    if(d===last)r=[2,'노조창립기념일'];
+  }
+  if(!r&&(y<2026||y>2028)){
+    /* 표에 없는 연도: 양력 고정 공휴일만 표시(설·추석·부처님오신날·대체공휴일은 미포함) */
+    const fixed={'01-01':[1],'03-01':[1],'05-01':[2,'노동절'],'05-05':[1],'06-06':[1],'07-17':[1],'08-15':[1],'10-03':[1],'10-09':[1],'12-25':[1]};
+    r=fixed[pad(m)+'-'+pad(d)];
+  }
+  return r?{h:r[0],n:r[1]||''}:{h:0,n:''};
+}
+function effH(y,m,d,e){return (e&&e.h!==undefined)?e.h:defaultHolInfo(y,m,d).h;}
+function holName(y,m,d,e){
+  if(e&&e.h!==undefined)return e.h===2?(e.hn||''):'';
+  return defaultHolInfo(y,m,d).n;
+}
+
+function renderPalette(){
+  document.getElementById('palette').innerHTML=TOOLS.map(t=>`<button type="button" class="pal-btn${t.hol?' hol':''}${tool===t.id?' on':''}" onclick="${t.action?'clearAll()':`setTool('${t.id}')`}">${t.label}</button>`).join('');
+}
+function clearAll(){openPicker({kind:'clear'});}
+function doClearAll(){
+  const y=+document.getElementById('year').value,m=+document.getElementById('month').value;
+  const dim=new Date(y,m,0).getDate();
+  const s=sched();
+  for(let d=1;d<=dim;d++)delete s[d];
+  Object.keys(s).forEach(k=>delete s[k]);
+  schedCache[monthKey()]={};
+  try{localStorage.removeItem(monthKey());}catch(e){}
+  markInit();pending=null;renderSheet();
+}
+function changePeriod(){pending=null;ensureAuto();renderSheet();}
+function setTool(id){tool=id;pending=null;renderPalette();renderPicker();}
+
+const TEAMS={1:['김영환','조상철'],2:['장영민','최서현'],3:['김판수','김진한']};
+const ALL_NAMES=[].concat(...Object.values(TEAMS));
+function teamOf(n){for(const t in TEAMS){if(TEAMS[t].includes(n))return +t;}return 0;}
+function getMyName(){
+  let n='장영민';
+  try{const v=localStorage.getItem('yd-myname');if(v&&ALL_NAMES.includes(v))n=v;}catch(e){}
+  return n;
+}
+function setMyName(){
+  try{localStorage.setItem('yd-myname',document.getElementById('my_name').value);}catch(e){}
+  pending=null;renderSheet();
+}
+function fillNameSelect(){
+  const t=teamOf(getMyName());
+  document.getElementById('my_team').value=t;
+  const sel=document.getElementById('my_name');
+  sel.innerHTML=TEAMS[t].map(n=>`<option value="${n}">${n}</option>`).join('');
+  sel.value=getMyName();
+}
+function setMyTeam(){
+  const t=+document.getElementById('my_team').value;
+  const cur=getMyName();
+  const n=TEAMS[t].includes(cur)?cur:TEAMS[t][0];
+  try{localStorage.setItem('yd-myname',n);}catch(e){}
+  pending=null;fillNameSelect();clearAutoEntries();autoFill();renderSheet();
+}
+/* 조별 3일 순환(2026-12-01 기준): D=주간, N=야간, O=비번 */
+const ROTATION={1:['N','O','D'],2:['O','D','N'],3:['D','N','O']};
+function baseShift(y,m,d,team){
+  const diff=Math.round((Date.UTC(y,m-1,d)-Date.UTC(2026,11,1))/86400000);
+  return ROTATION[team][((diff%3)+3)%3];
+}
+function initKey(){return 'ydinit-'+monthKey();}
+function isInit(){try{return !!localStorage.getItem(initKey());}catch(e){return !!window.__initMem&&!!window.__initMem[initKey()];}}
+function markInit(){
+  try{localStorage.setItem(initKey(),'1');}catch(e){}
+  window.__initMem=window.__initMem||{};window.__initMem[initKey()]=1;
+}
+/* 자동 입력: 내 조 순환대로 빈 날짜에 주간·야간 입력 (직접 입력한 날짜는 건드리지 않음) */
+function autoFill(){
+  const y=+document.getElementById('year').value,m=+document.getElementById('month').value;
+  const team=teamOf(getMyName());
+  const dim=new Date(y,m,0).getDate();
+  const s=sched();
+  for(let d=1;d<=dim;d++){
+    const b=baseShift(y,m,d,team);
+    if(b==='O')continue;
+    const e=s[d]||{};
+    if(codesOf(e).length)continue;
+    e.s=[b];e.auto=1;s[d]=e;
+  }
+  markInit();saveSched();
+}
+/* 조를 바꾸면 이전 조로 자동 입력된 날짜만 지우고 새 조 순환으로 다시 입력 */
+function clearAutoEntries(){
+  const s=sched();
+  Object.keys(s).forEach(k=>{
+    const e=s[k];
+    if(e&&e.auto){delete e.s;delete e.auto;if(e.h===undefined)delete s[k];}
+  });
+}
+function ensureAuto(){if(!isInit())autoFill();}
+
+/* 같은 시간대 근무는 중복 불가: 주간↔주간대직, 야간↔야간대직 (주간대직+야간교체, 야간대직+주간교체 등은 가능) */
+const CONFLICT={D:['SD'],SD:['D'],N:['SN'],SN:['N']};
+
+/* 선택 패널 상태: swap(교체·대직) / leave(휴가) / hol(특별휴일) */
+let pending=null;
+function openPicker(o){pending=Object.assign({key:monthKey()},o);renderPicker();}
+function cancelPending(){pending=null;renderPicker();}
+function cleanEntry(e){
+  delete e.auto;
+  const list=codesOf(e);
+  if(e.sw){Object.keys(e.sw).forEach(k=>{if(!list.includes(k))delete e.sw[k];});if(!Object.keys(e.sw).length)delete e.sw;}
+  if(e.lv&&!list.includes('CP'))delete e.lv;
+}
+function renderPicker(){
+  const box=document.getElementById('swap-picker');
+  if(!pending||pending.key!==monthKey()){pending=null;box.innerHTML='';return;}
+  const m=document.getElementById('month').value;
+  const head=(t,msg)=>`<div class="info-box"><strong style="color:var(--color-text-primary)">${m}월 ${pending.d}일 ${t}</strong> — ${msg}</div>`;
+  const btn=(label,fn)=>`<button type="button" class="pal-btn" onclick="${fn}">${label}</button>`;
+  const cancel=`<button type="button" class="pal-btn hol" onclick="cancelPending()">취소</button>`;
+  let html='';
+  if(pending.kind==='swap'){
+    const me=getMyName(),myT=teamOf(me);
+    const names=ALL_NAMES.filter(n=>teamOf(n)!==myT);
+    const same=TEAMS[myT].filter(n=>n!==me);
+    const title={D:'주간교체',N:'야간교체',SD:'주간대직',SN:'야간대직'}[pending.code];
+    html=head(title,`원 근무자를 선택하면 "원근무자→${me}"로 표시됩니다.${same.length?`<br>(${myT}조 ${same.join(', ')}는 같은 조라 선택할 수 없습니다.)`:''}`)+
+      `<div class="palette">`+names.map(n=>btn(`${teamOf(n)}조 ${n}`,`applySwap('${n}')`)).join('')+cancel+`</div>`;
+  }else if(pending.kind==='leave'){
+    if(pending.step==='type'){
+      html=head('휴가','휴가 종류를 선택하세요.')+`<div class="palette">`+
+        btn('특별휴가',"leaveStep('special')")+btn('하기휴가',"applyLeave('HG')")+btn('연차휴가',"applyLeave('YG')")+btn('공가',"applyLeave('GG')")+btn('병가',"applyLeave('SK')")+cancel+`</div>`;
+    }else if(pending.step==='special'){
+      html=head('특별휴가','보상휴가 또는 포상휴가를 선택하세요.')+`<div class="palette">`+
+        btn('보상휴가',"leaveStep('ref')")+btn('포상휴가',"applyLeave('PS')")+cancel+`</div>`;
+    }else{
+      html=head('보상휴가','보상받는 공휴일 날짜를 지정하세요.')+`<div class="palette" style="align-items:center"><input type="date" id="ref_date" style="width:auto">`+
+        btn('확인','confirmRef()')+cancel+`</div>`;
+    }
+  }else if(pending.kind==='clear'){
+    const yy=document.getElementById('year').value;
+    html=`<div class="info-box"><strong style="color:var(--color-text-primary)">${yy}년 ${m}월 모두 지우기</strong> — 1일부터 말일까지 입력한 근무·휴가·교체·대직·특별휴일 표시를 모두 삭제합니다.</div><div class="palette"><button type="button" class="pal-btn on" onclick="doClearAll()">예, 모두 지웁니다</button>`+cancel+`</div>`;
+  }else if(pending.kind==='hol'){
+    html=head('특별휴일','특별휴일 종류를 선택하세요.')+`<div class="palette">`+
+      SPECIAL_HOLIDAYS.map(h=>btn(h.l,`applyHol('${h.v}')`)).join('')+cancel+`</div>`;
+  }
+  box.innerHTML=html;
+}
+function applySwap(name){
+  if(!pending||pending.kind!=='swap')return;
+  const {d,code}=pending;
+  const s=sched();const e=s[d]||{};
+  let list=codesOf(e).filter(c=>!CONFLICT[code].includes(c));if(!list.includes(code))list.push(code);
+  e.s=CODE_ORDER.filter(c=>list.includes(c));
+  e.sw=e.sw||{};e.sw[code]=name;
+  cleanEntry(e);s[d]=e;pending=null;
+  saveSched();renderSheet();
+}
+function leaveStep(step){if(!pending)return;pending.step=step;renderPicker();}
+function applyLeave(code,ref){
+  if(!pending||pending.kind!=='leave')return;
+  const d=pending.d,s=sched(),e=s[d]||{};
+  const list=codesOf(e).filter(c=>!LEAVE_TYPES[c]);list.push(code);
+  e.s=CODE_ORDER.filter(c=>list.includes(c));
+  if(ref)e.lv={CP:ref};
+  cleanEntry(e);s[d]=e;pending=null;
+  saveSched();renderSheet();
+}
+function confirmRef(){
+  const v=document.getElementById('ref_date').value;
+  if(!v){alert('보상받는 공휴일 날짜를 선택해주세요.');return;}
+  applyLeave('CP',v);
+}
+function applyHol(name){
+  if(!pending||pending.kind!=='hol')return;
+  const d=pending.d,s=sched(),e=s[d]||{};
+  e.h=2;e.hn=name;s[d]=e;pending=null;
+  saveSched();renderSheet();
+}
+
+function paint(d){
+  const y=+document.getElementById('year').value,m=+document.getElementById('month').value;
+  const s=sched();let e=s[d]||{};
+  if(tool==='X'){delete s[d];}
+  else if(tool==='WD'||tool==='WN'||tool==='SD'||tool==='SN'){
+    const code={WD:'D',WN:'N',SD:'SD',SN:'SN'}[tool];
+    if(e.sw&&e.sw[code]){
+      const list=codesOf(e).filter(c=>c!==code);
+      if(list.length)e.s=list;else delete e.s;
+      cleanEntry(e);s[d]=e;
+    }else{
+      openPicker({kind:'swap',d,code});return;
+    }
+  }
+  else if(tool==='LV'){
+    if(codesOf(e).some(c=>LEAVE_TYPES[c])){
+      const list=codesOf(e).filter(c=>!LEAVE_TYPES[c]);
+      if(list.length)e.s=list;else delete e.s;
+      cleanEntry(e);s[d]=e;
+    }else{
+      openPicker({kind:'leave',step:'type',d});return;
+    }
+  }
+  else if(tool==='H2'){
+    if(effH(y,m,d,e)===2){e.h=0;delete e.hn;s[d]=e;}
+    else{openPicker({kind:'hol',d});return;}
+  }
+  else{
+    let list=codesOf(e);
+    if(list.includes(tool))list=list.filter(c=>c!==tool);
+    else{
+      if(CONFLICT[tool])list=list.filter(c=>!CONFLICT[tool].includes(c));
+      list.push(tool);
+    }
+    if(list.length)e.s=CODE_ORDER.filter(c=>list.includes(c));else delete e.s;
+    cleanEntry(e);s[d]=e;
+  }
+  if(s[d]&&s[d].s===undefined&&s[d].h===undefined)delete s[d];
+  saveSched();renderSheet();
+}
+
+function tally(){
+  const y=+document.getElementById('year').value,m=+document.getElementById('month').value;
+  const dim=new Date(y,m,0).getDate();
+  const s=sched();
+  /* D=주간, N=야간, VD=휴주(공휴일 주간근무), VN=휴야(공휴일 야간근무) */
+  const c={D:0,N:0,VD:0,VN:0,SD:0,SN:0,SK:0,YG:0,HG:0,GG:0,CP:0,PS:0};
+  let spec=0,norm=0;
+  for(let d=1;d<=dim;d++){
+    const e=s[d]||{};
+    const h=effH(y,m,d,e);
+    let holWork=false;
+    codesOf(e).forEach(code=>{
+      if(code==='D'){if(h>0){c.VD++;holWork=true;}else c.D++;}
+      else if(code==='N'){if(h>0){c.VN++;holWork=true;}else c.N++;}
+      else c[code]++;
+    });
+    if(holWork){if(h===2)spec++;else norm++;}
+  }
+  const subNightH=parseFloat(document.getElementById('sub_night_hours').value);
+  const subDayH=parseFloat(document.getElementById('sub_day_hours').value);
+  const sn=isNaN(subNightH)?8:subNightH, sd=isNaN(subDayH)?8:subDayH;
+  const holidayHours=spec*8+norm*2.6666666667+c.SN*sn+c.SD*sd;
+  return {c,nightDays:c.N,holDay:c.VD,holNight:c.VN,spec,norm,holidayHours};
+}
+
+function fmtRef(r){const p=String(r).split('-');return (+p[1])+'/'+(+p[2]);}
+function badge(c,h,e){
+  const lv=LEAVE_TYPES[c];
+  const lab=(c==='D'&&h>0)?'휴주':(c==='N'&&h>0)?'휴야':CODE_LABEL[c];
+  const swn=e&&e.sw&&e.sw[c];
+  const my=getMyName();
+  let sub='';
+  if(c==='CP'){const r=e&&e.lv&&e.lv.CP;sub='보상'+(r?' '+fmtRef(r):'');}
+  else if(c==='PS')sub='포상';
+  else if(swn)sub=swn+'→'+my;
+  else if(c==='D'||c==='N')sub=my;
+  return `<div class="sp"><span class="bd ${lv?'LV':c}${swn?' swp':''}"${lv?` title="${lv}"`:''}>${lab}${swn&&(c==='D'||c==='N')?'(교)':''}</span>${sub?`<span class="sw">${sub}</span>`:''}</div>`;
+}
+function renderSheet(){
+  const y=+document.getElementById('year').value,m=+document.getElementById('month').value;
+  if(!y||!m)return;
+  const dim=new Date(y,m,0).getDate();
+  const off=(new Date(y,m-1,1).getDay()+6)%7;
+  const s=sched();
+  const team=teamOf(getMyName());
+  const wd=['월','화','수','목','금','토','일'];
+  let html='<tr>'+wd.map((w,i)=>`<th class="${i===5?'sat':i===6?'sun':''}">${w}</th>`).join('')+'</tr>';
+  let d=1-off;
+  while(d<=dim){
+    html+='<tr>';
+    for(let i=0;i<7;i++,d++){
+      if(d<1||d>dim){html+='<td class="empty"></td>';continue;}
+      const e=s[d]||{};
+      const h=effH(y,m,d,e);
+      const red=h>0;
+      const base=baseShift(y,m,d,team);
+      const hm=h===2?(holName(y,m,d,e)||'특별휴일'):h===1?'휴일':'';
+      html+=`<td class="day" onclick="paint(${d})"><div class="dn${red?' red':''}">${d}${hm?`<span class="hmark">${hm}</span>`:''}</div>${codesOf(e).length?`<div class="bds">${codesOf(e).map(c=>badge(c,h,e)).join('')}</div>`:(base==='O'?'<span class="off">비번</span>':'')}</td>`;
+    }
+    html+='</tr>';
+  }
+  document.getElementById('sheet').innerHTML=html;
+  renderPalette();
+  renderPicker();
+
+  const T=tally();
+  document.getElementById('sum-table').innerHTML=
+    `<tr><th>주간</th><td>${T.c.D}</td><th>휴주</th><td>${T.c.VD}</td><th>대직</th><td>${T.c.SD+T.c.SN}<small>주 ${T.c.SD} / 야 ${T.c.SN}</small></td></tr>`+
+    `<tr><th>야간</th><td>${T.c.N}</td><th>휴야</th><td>${T.c.VN}</td><th>병가</th><td>${T.c.SK}</td></tr>`;
+  document.getElementById('auto-basis').innerHTML=
+    `<strong style="color:var(--color-text-primary)">급여 계산에 반영되는 값</strong><br>`+
+    `• 일반 야간근무(휴일 제외): ${T.nightDays}일 → 시간외수당·야간수당 / 야간대직 ${T.c.SN}일 → 야간수당·휴일시간외수당<br>`+
+    `• 휴일 주간 ${T.holDay}일 / 휴일 야간 ${T.holNight}일 → 휴일 야간은 야간수당·휴일시간외수당 반영<br>`+
+    `• 휴일수당 환산: 특별휴일 근무 ${T.spec}일 × 8시간 + 일반휴일 근무 ${T.norm}일 × 2.67시간 + 대직 환산 = ${hoursToHMText(T.holidayHours)}`;
+}
+
+/* ===== 일일근무상황부 양식 출력(PDF) ===== */
+function sheetEntryLines(code,e,nSub){
+  const me=getMyName(),swn=e&&e.sw&&e.sw[code];
+  const swLines=()=>nSub>1?[swn,'→'+me]:[swn+'→'+me];
+  if(code==='D')return {red:false,lines:['주간'].concat(swn?swLines():[me])};
+  if(code==='N')return {red:false,lines:['야간'].concat(swn?swLines():[me])};
+  if(code==='SD')return {red:false,lines:['주간대직'].concat(swn?swLines():[me])};
+  if(code==='SN')return {red:false,lines:['야간대직'].concat(swn?swLines():[me])};
+  if(code==='YG')return {red:true,lines:['연차휴가',me]};
+  if(code==='HG')return {red:true,lines:['하기휴가',me]};
+  if(code==='GG')return {red:true,lines:['공가',me]};
+  if(code==='SK')return {red:true,lines:['병가',me]};
+  if(code==='CP'){const r=e&&e.lv&&e.lv.CP;return {red:true,lines:nSub>1?['특별휴가','(보상휴가',(r?fmtRef(r):'')+')',me]:['특별휴가','(보상휴가'+(r?' '+fmtRef(r):'')+')',me]};}
+  if(code==='PS')return {red:true,lines:['특별휴가','(포상휴가)',me]};
+  return {red:false,lines:[CODE_LABEL[code]||code]};
+}
+function buildSheetPdf(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const y0=+document.getElementById('year').value,m0=+document.getElementById('month').value;
+  const dim=new Date(y0,m0,0).getDate();
+  const off=(new Date(y0,m0-1,1).getDay()+6)%7;
+  const sd=sched(),me=getMyName(),T=tally();
+  const lm=15,cw=180,lw=26,colW=(cw-lw)/7;
+  const BLACK=[0,0,0],RED=[200,30,30],BLUE=[20,70,200];
+  const color=c=>doc.setTextColor(c[0],c[1],c[2]);
+  const box=(x,y,w,h,fill)=>{
+    if(fill){doc.setFillColor(fill,fill,fill);doc.rect(x,y,w,h,'F');}
+    doc.setDrawColor(0,0,0);doc.setLineWidth(0.25);doc.rect(x,y,w,h);
+  };
+  const fit=(text,maxW,size,min)=>{doc.setFontSize(size);while(doc.getTextWidth(text)>maxW&&size>min){size-=0.25;doc.setFontSize(size);}return size;};
+
+  doc.setFont('NotoKR','bold');doc.setFontSize(17);color(BLACK);
+  doc.text('공무직 일일근무상황부',105,20,{align:'center'});
+  doc.setFont('NotoKR','normal');doc.setFontSize(9);
+  doc.text(`성    명 : ${me}`,lm,30);
+  doc.text(`근무기간 : ${y0}년 ${m0}월 1일 ~ ${m0}월 ${dim}일`,lm,35);
+  doc.text('부    서 : 명장정수사업소 시설팀 상수원관리지소',lm,40);
+
+  let y=45;
+  /* 요일 행 */
+  const hH=7;
+  box(lm,y,lw,hH);
+  doc.setFont('NotoKR','bold');doc.setFontSize(9);
+  doc.text('요 일',lm+lw/2,y+4.8,{align:'center'});
+  ['월','화','수','목','금','토','일'].forEach((w,i)=>{
+    box(lm+lw+i*colW,y,colW,hH);
+    color(i===5?BLUE:i===6?RED:BLACK);
+    doc.text(w,lm+lw+i*colW+colW/2,y+4.8,{align:'center'});
+  });
+  color(BLACK);y+=hH;
+
+  const rD=5.5,rW=16,rC=5.5;
+  for(let wk=0;wk<6;wk++){
+    /* 근무일 */
+    box(lm,y,lw,rD,232);
+    doc.setFont('NotoKR','normal');doc.setFontSize(8);
+    doc.text('근무일',lm+lw/2,y+3.9,{align:'center'});
+    for(let i=0;i<7;i++){
+      const d=1-off+wk*7+i;
+      box(lm+lw+i*colW,y,colW,rD,232);
+      if(d>=1&&d<=dim){
+        const e=sd[d]||{};const h=effH(y0,m0,d,e);
+        doc.setFont('NotoKR','bold');doc.setFontSize(9);color(h>0?RED:BLACK);
+        doc.text(String(d),lm+lw+i*colW+colW/2,y+4,{align:'center'});color(BLACK);
+      }
+    }
+    y+=rD;
+    /* 근무자 서명 또는 날인 */
+    box(lm,y,lw,rW);
+    doc.setFont('NotoKR','normal');doc.setFontSize(7.5);
+    doc.text('근무자',lm+lw/2,y+rW/2-1.2,{align:'center'});
+    doc.text('서명 또는 날인',lm+lw/2,y+rW/2+2.6,{align:'center'});
+    for(let i=0;i<7;i++){
+      const x=lm+lw+i*colW;
+      box(x,y,colW,rW);
+      const d=1-off+wk*7+i;
+      if(d<1||d>dim)continue;
+      const e=sd[d]||{};
+      const codes=codesOf(e);
+      if(!codes.length)continue;
+      const n=codes.length,subW=colW/n,lh=n>1?2.9:3.4;
+      codes.forEach((c,k)=>{
+        const info=sheetEntryLines(c,e,n);
+        if(k>0){doc.setDrawColor(0,0,0);doc.setLineWidth(0.15);doc.line(x+k*subW,y,x+k*subW,y+rW);}
+        const L=info.lines.length;
+        const startY=y+(rW-L*lh)/2+lh*0.78;
+        color(info.red?RED:BLACK);
+        doc.setFont('NotoKR','normal');
+        info.lines.forEach((ln,j)=>{
+          fit(ln,subW-1,n>1?6:7.5,4);
+          doc.text(ln,x+k*subW+subW/2,startY+j*lh,{align:'center'});
+        });
+        color(BLACK);
+      });
+    }
+    y+=rW;
+    /* 확인 */
+    box(lm,y,lw,rC);
+    doc.setFont('NotoKR','normal');doc.setFontSize(8);
+    doc.text('확 인',lm+lw/2,y+3.9,{align:'center'});
+    for(let i=0;i<7;i++)box(lm+lw+i*colW,y,colW,rC);
+    y+=rC;
+  }
+
+  /* 근무일수 ~ 실 지급액 */
+  const fw=cw/6;
+  ['근무일수','주차일수','1일 지급액','총지급액','공제액','실 지급액'].forEach((t,i)=>{
+    box(lm+i*fw,y,fw,6,232);
+    doc.setFont('NotoKR','normal');doc.setFontSize(8);
+    doc.text(t,lm+i*fw+fw/2,y+4.1,{align:'center'});
+    box(lm+i*fw,y+6,fw,10);
+  });
+  y+=16+7;
+
+  /* 공무직(경비-교대) 근무 내역 */
+  const bx=lm,tw=cw,rh=8;
+  box(bx,y,tw,rh);
+  doc.setFont('NotoKR','bold');doc.setFontSize(10.5);
+  doc.text('공무직(경비-교대) 근무 내역',bx+tw/2,y+5.4,{align:'center'});
+  y+=rh;
+  const lw2=26,vw=(tw-lw2*3)/3;
+  const rows=[
+    [['주간',T.c.D],['휴주',T.c.VD],['대직',T.c.SD+T.c.SN]],
+    [['야간',T.c.N],['휴야',T.c.VN],['병가',T.c.SK]]
+  ];
+  rows.forEach(r=>{
+    r.forEach((cell,i)=>{
+      const x=bx+i*(lw2+vw);
+      box(x,y,lw2,rh,232);box(x+lw2,y,vw,rh);
+      doc.setFont('NotoKR','bold');doc.setFontSize(9.5);
+      doc.text(cell[0],x+lw2/2,y+5.3,{align:'center'});
+      doc.setFont('NotoKR','normal');doc.setFontSize(10);
+      doc.text(cell[1]?String(cell[1]):'',x+lw2+vw/2,y+5.3,{align:'center'});
+    });
+    y+=rh;
+  });
+  box(bx,y,tw,rh);
+  doc.setFont('NotoKR','bold');doc.setFontSize(9.5);
+  doc.text('확인자 :',bx+3,y+5.3);
+  return doc;
+}
+function generateSheetPDF(){
+  if(typeof window.jspdf==='undefined'){
+    alert('PDF 라이브러리가 아직 로드되지 않았습니다.\n인터넷 연결을 확인한 뒤 다시 시도해주세요.');
+    return;
+  }
+  if(!window.__fontLoaded)registerKoreanFont();
+  if(typeof window.__NOTO_KR_FONT_BASE64__==='undefined'){
+    alert('한글 폰트 파일을 불러오지 못했습니다.\nnoto-kr-font.js 파일이 index.html과 같은 폴더에 있는지 확인해주세요.');
+    return;
+  }
+  try{
+    const doc=buildSheetPdf();
+    const y=document.getElementById('year').value,m=document.getElementById('month').value;
+    doc.save(`일일근무상황부_${y}년${m}월.pdf`);
+  }catch(err){
+    alert('PDF 생성 중 오류가 발생했습니다: '+err.message);
+  }
+}
+fillNameSelect();
+ensureAuto();
+renderSheet();
 </script>
 </body>
 </html>
