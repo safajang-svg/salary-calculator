@@ -1080,7 +1080,7 @@ function renderSheet(){
 /* ===== 일일근무상황부 양식 출력(PDF) ===== */
 function sheetEntryLines(code,e,nSub){
   const me=getMyName(),swn=e&&e.sw&&e.sw[code];
-  const swLines=()=>nSub>1?[swn,'→'+me]:[swn+'→'+me];
+  const swLines=()=>nSub>1?[swn+'->',me]:[swn+'->'+me];
   if(code==='D')return {red:false,lines:['주간'].concat(swn?swLines():[me])};
   if(code==='N')return {red:false,lines:['야간'].concat(swn?swLines():[me])};
   if(code==='SD')return {red:false,lines:['주간대직'].concat(swn?swLines():[me])};
@@ -1112,9 +1112,9 @@ function buildSheetPdf(){
   doc.setFont('NotoKR','bold');doc.setFontSize(17);color(BLACK);
   doc.text('공무직 일일근무상황부',105,20,{align:'center'});
   doc.setFont('NotoKR','normal');doc.setFontSize(9);
-  doc.text(`성    명 : ${me}`,lm,30);
+  doc.text(`성명 : ${me}`,lm,30);
   doc.text(`근무기간 : ${y0}년 ${m0}월 1일 ~ ${m0}월 ${dim}일`,lm,35);
-  doc.text('부    서 : 명장정수사업소 시설팀 상수원관리지소',lm,40);
+  doc.text('부서 : 명장정수사업소 시설팀 상수원관리지소',lm,40);
 
   let y=45;
   /* 요일 행 */
